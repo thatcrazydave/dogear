@@ -145,6 +145,7 @@ class BookAppTests(unittest.TestCase):
             headers={"Host": "api.dogear.madebyovo.me", "Origin": "https://example.com"},
         )
         self.assertNotIn("Access-Control-Allow-Origin", other_origin.headers)
+        self.assertEqual(other_origin.headers["Vary"], "Origin")
         self.assertEqual(client.get("/api/health", headers={"Host": "api.dogear.madebyovo.me"}).json,
                          {"status": "ok", "books": 5})
         self.assertEqual(client.get("/api/health", headers={"Host": "example.com"}).status_code, 400)

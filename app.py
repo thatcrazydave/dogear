@@ -56,10 +56,11 @@ def create_app(database=DEFAULT_DATABASE):
         )
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        if request.path.startswith("/api/") and request.headers.get("Origin") == CORS_ORIGIN:
-            response.headers["Access-Control-Allow-Origin"] = CORS_ORIGIN
-            response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        if request.path.startswith("/api/"):
             response.vary.add("Origin")
+            if request.headers.get("Origin") == CORS_ORIGIN:
+                response.headers["Access-Control-Allow-Origin"] = CORS_ORIGIN
+                response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
         return response
 
     @app.template_filter("number")
