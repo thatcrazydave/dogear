@@ -17,9 +17,9 @@ If you prefer a virtual environment without `uv`, install Flask 3.1 with pip and
 
 ## Hosting
 
-The Python app runs on the VPS with Gunicorn and the generated SQLite catalog. Netlify serves the files in `static/` and proxies page and API requests to `https://api.dogear.madebyovo.me` using `netlify.toml`. The public site is `https://dogear.madebyovo.me`.
+The Python app runs on the VPS with Gunicorn and the generated SQLite catalog. Netlify serves the files in `static/` and proxies page and API requests to `https://dogear-api.madebyovo.me` using `netlify.toml`. The public site is `https://dogear.madebyovo.me`.
 
-The archive and generated catalog are intentionally absent from Git. On a new server, build the catalog from your copy of the archive or transfer `data/catalog.sqlite3` from a trusted installation. Install the pinned production dependencies with `pip install --require-hashes -r deploy/requirements.txt`. The `deploy/dogear.service` unit runs the app on `127.0.0.1:8018`; the reverse proxy must provide HTTPS for `api.dogear.madebyovo.me`. The API allows browser requests from `https://dogear.madebyovo.me`.
+The archive and generated catalog are intentionally absent from Git. On a new server, build the catalog from your copy of the archive or transfer `data/catalog.sqlite3` from a trusted installation. Install the pinned production dependencies with `pip install --require-hashes -r deploy/requirements.txt`. The `deploy/dogear.service` unit runs the app on `127.0.0.1:8018`; the reverse proxy must provide HTTPS for `dogear-api.madebyovo.me`. The API allows browser requests from `https://dogear.madebyovo.me`.
 
 ## How recommendations work
 

@@ -125,28 +125,28 @@ class BookAppTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM books").fetchone()[0], 5)
 
     def test_public_host_and_cors(self):
-        with patch.dict("os.environ", {"DOGEAR_TRUSTED_HOSTS": "api.dogear.madebyovo.me,dogear.madebyovo.me"}):
+        with patch.dict("os.environ", {"DOGEAR_TRUSTED_HOSTS": "dogear-api.madebyovo.me,dogear.madebyovo.me"}):
             client = create_app(self.database).test_client()
         allowed = client.get(
             "/api/book-options?q=Book",
-            headers={"Host": "api.dogear.madebyovo.me", "Origin": "https://dogear.madebyovo.me"},
+            headers={"Host": "dogear-api.madebyovo.me", "Origin": "https://dogear.madebyovo.me"},
         )
         self.assertEqual(allowed.status_code, 200)
         self.assertEqual(allowed.headers["Access-Control-Allow-Origin"], "https://dogear.madebyovo.me")
         self.assertEqual(allowed.headers["Vary"], "Origin")
         preflight = client.options(
             "/api/book-options",
-            headers={"Host": "api.dogear.madebyovo.me", "Origin": "https://dogear.madebyovo.me"},
+            headers={"Host": "dogear-api.madebyovo.me", "Origin": "https://dogear.madebyovo.me"},
         )
         self.assertEqual(preflight.status_code, 200)
         self.assertEqual(preflight.headers["Access-Control-Allow-Methods"], "GET, OPTIONS")
         other_origin = client.get(
             "/api/book-options?q=Book",
-            headers={"Host": "api.dogear.madebyovo.me", "Origin": "https://example.com"},
+            headers={"Host": "dogear-api.madebyovo.me", "Origin": "https://example.com"},
         )
         self.assertNotIn("Access-Control-Allow-Origin", other_origin.headers)
         self.assertEqual(other_origin.headers["Vary"], "Origin")
-        self.assertEqual(client.get("/api/health", headers={"Host": "api.dogear.madebyovo.me"}).json,
+        self.assertEqual(client.get("/api/health", headers={"Host": "dogear-api.madebyovo.me"}).json,
                          {"status": "ok", "books": 5})
         self.assertEqual(client.get("/api/health", headers={"Host": "example.com"}).status_code, 400)
 

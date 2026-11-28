@@ -7,7 +7,7 @@ Type=simple
 User=dogear
 Group=dogear
 WorkingDirectory=/var/www/dogear
-Environment=DOGEAR_TRUSTED_HOSTS=api.dogear.madebyovo.me,dogear.madebyovo.me
+Environment=DOGEAR_TRUSTED_HOSTS=dogear-api.madebyovo.me,dogear.madebyovo.me
 ExecStart=/var/www/dogear/.venv/bin/gunicorn --bind 127.0.0.1:8018 --workers 1 --threads 4 --access-logfile - --error-logfile - wsgi:app
 Restart=on-failure
 RestartSec=3

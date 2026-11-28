@@ -4,6 +4,6 @@
 
 [[redirects]]
   from = "/*"
-  to = "https://api.dogear.madebyovo.me/:splat"
+  to = "https://dogear-api.madebyovo.me/:splat"
   status = 200
   force = false
