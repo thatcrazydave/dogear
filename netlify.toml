@@ -1,0 +1,9 @@
+[build]
+  command = "mkdir -p dist/static && cp -R static/. dist/static/"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "https://api.dogear.madebyovo.me/:splat"
+  status = 200
+  force = false

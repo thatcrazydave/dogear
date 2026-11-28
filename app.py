@@ -1,10 +1,12 @@
 import argparse
 from functools import lru_cache
+import os
 from pathlib import Path
 import sqlite3
 from zipfile import BadZipFile
 
 from flask import Flask, abort, g, jsonify, render_template, request, url_for
+from werkzeug.exceptions import SecurityError
 
 from catalog import (
     MAX_PAGE, MAX_QUERY, PAGE_SIZE, author_books, by_isbns, by_work_ids,
@@ -20,12 +22,14 @@ SHELF_LIMIT = 48
 QUIZ_LIMIT = 5
 AUTHOR_CHOICES = {"any", "familiar", "new"}
 DISCOVERY_CHOICES = {"balanced", "popular", "gems"}
+CORS_ORIGIN = "https://dogear.madebyovo.me"
 
 
 def create_app(database=DEFAULT_DATABASE):
     stats = check_catalog(database)
     app = Flask(__name__)
-    app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost", "[::1]"]
+    extra_hosts = [host.strip() for host in os.environ.get("DOGEAR_TRUSTED_HOSTS", "").split(",") if host.strip()]
+    app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost", "[::1]", *extra_hosts]
     app.jinja_env.globals["shelf_limit"] = SHELF_LIMIT
 
     def db():
@@ -52,6 +56,10 @@ def create_app(database=DEFAULT_DATABASE):
         )
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.path.startswith("/api/") and request.headers.get("Origin") == CORS_ORIGIN:
+            response.headers["Access-Control-Allow-Origin"] = CORS_ORIGIN
+            response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+            response.vary.add("Origin")
         return response
 
     @app.template_filter("number")
@@ -133,6 +141,10 @@ def create_app(database=DEFAULT_DATABASE):
         response.headers["Cache-Control"] = "private, max-age=60"
         return response
 
+    @app.get("/api/health")
+    def health():
+        return jsonify(status="ok", books=stats["book_count"])
+
     @app.get("/recommendations")
     def quiz_recommendations():
         selected, author_choice, discovery_choice = quiz_answers(required=True)
@@ -210,6 +222,8 @@ def create_app(database=DEFAULT_DATABASE):
     @app.errorhandler(414)
     @app.errorhandler(500)
     def error_page(error):
+        if isinstance(error, SecurityError):
+            return "Bad request", 400
         messages = {
             400: ("Check your search", "Try a single search phrase of up to 120 characters."),
             404: ("Page not found", "Try finding the book by its title, author, or ISBN."),
