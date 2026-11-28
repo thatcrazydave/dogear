@@ -1,0 +1,21 @@
+{% from "components.html" import grid %}
+<section aria-label="Saved books">
+  {% if books %}
+    {{ grid(books) }}
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon"><span class="bookmark-icon" aria-hidden="true"></span></div>
+      <h2>Your shelf is empty</h2>
+      <p>Save any book to keep it here and get more recommendations.</p>
+      <a class="primary-button" href="{{ url_for('home') }}">Discover books</a>
+    </div>
+  {% endif %}
+</section>
+{% if suggested %}
+<section class="shelf-suggestions" aria-labelledby="shelf-suggestions-title">
+  <div class="section-heading">
+    <div><h2 id="shelf-suggestions-title">Based on your shelf</h2><p>Recommendations from your most recently saved books.</p></div>
+  </div>
+  {{ grid(suggested) }}
+</section>
+{% endif %}

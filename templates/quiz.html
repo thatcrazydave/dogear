@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "components.html" import cover %}
+{% block title %}Find your next read · Dogear{% endblock %}
+{% block main %}
+<div class="shell content quiz-page">
+  <div class="quiz-intro">
+    <div>
+      <h1>Find something <em>you’ll love.</em></h1>
+      <p>Tell us what you’ve enjoyed. We’ll look for books loved by readers with similar taste.</p>
+    </div>
+    <div class="quiz-intro-art"><img src="{{ url_for('static', filename='reading-room.webp') }}" alt="" width="1200" height="800"></div>
+  </div>
+
+  <form id="taste-form" action="{{ url_for('quiz_recommendations') }}" method="get"
+        data-options-url="{{ url_for('book_options') }}" data-limit="5">
+    <section class="quiz-section" aria-labelledby="loved-title">
+      <div class="quiz-question">
+        <h2 id="loved-title">Which books have you enjoyed?</h2>
+        <p>Choose up to five. One is enough to get started.</p>
+      </div>
+      <label class="quiz-search-label" for="taste-book-query">Find a book you liked</label>
+      <div class="quiz-search-field">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="taste-book-query" type="search" placeholder="Try a title, author, or ISBN"
+               autocomplete="off" maxlength="120" aria-controls="book-options">
+      </div>
+      <div id="book-options" class="quiz-options" role="status" aria-live="polite"></div>
+      <div id="selected-books" class="selected-books" aria-label="Books you chose">
+        {% for book in selected %}
+          <span class="selected-book" data-isbn="{{ book.isbn }}">
+            <span>{{ book.title }}</span>
+            <input type="hidden" name="isbn" value="{{ book.isbn }}">
+            <button type="button" class="remove-book" aria-label="Remove {{ book.title }}">×</button>
+          </span>
+        {% endfor %}
+      </div>
+      <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+      <div class="starter-heading">Or choose a reader favorite</div>
+      <div class="starter-grid">
+        {% for book in starters %}
+          <button type="button" class="starter-book seed-choice"
+                  data-isbn="{{ book.isbn }}" data-title="{{ book.title }}"
+                  aria-pressed="false">
+            {{ cover(book, loop.index0) }}
+            <span class="starter-book-title">{{ book.title }}</span>
+            <span class="starter-book-author">{{ book.author }}</span>
+            <span class="starter-check" aria-hidden="true">✓</span>
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <fieldset class="quiz-section">
+      <legend>Would you like more familiar authors or new voices?</legend>
+      <p class="quiz-question-note">We’ll use the authors of the books you chose.</p>
+      <div class="choice-grid">
+        <label class="choice-card">
+          <input type="radio" name="author" value="any" {% if author_choice == 'any' %}checked{% endif %}>
+          <span><strong>A little of both</strong><small>Follow the readers’ taste</small></span>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="author" value="familiar" {% if author_choice == 'familiar' %}checked{% endif %}>
+          <span><strong>Familiar authors</strong><small>Stay with writers you know</small></span>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="author" value="new" {% if author_choice == 'new' %}checked{% endif %}>
+          <span><strong>New voices</strong><small>Discover other writers</small></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-section">
+      <legend>What sort of discovery sounds good?</legend>
+      <p class="quiz-question-note">This changes how much we favor widely rated books.</p>
+      <div class="choice-grid">
+        <label class="choice-card">
+          <input type="radio" name="discovery" value="balanced" {% if discovery_choice == 'balanced' %}checked{% endif %}>
+          <span><strong>A balanced mix</strong><small>A bit of everything</small></span>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="discovery" value="popular" {% if discovery_choice == 'popular' %}checked{% endif %}>
+          <span><strong>Reader favorites</strong><small>Go with the crowd</small></span>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="discovery" value="gems" {% if discovery_choice == 'gems' %}checked{% endif %}>
+          <span><strong>Hidden gems</strong><small>Explore less-known books</small></span>
+        </label>
+      </div>
+    </fieldset>
+    <div class="quiz-submit">
+      <button class="primary-button" id="find-my-books" type="submit" {% if not selected %}disabled{% endif %}>
+        Find my books <span aria-hidden="true">→</span>
+      </button>
+      <p>Recommendations use the Book-Crossing readers’ ratings.</p>
+    </div>
+    <noscript><p>Enable JavaScript to search for and choose books.</p></noscript>
+  </form>
+</div>
+<script defer src="{{ url_for('static', filename='quiz.js') }}"></script>
+{% endblock %}

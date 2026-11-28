@@ -1,0 +1,62 @@
+{% macro search_form(query='', hero=false) %}
+<form class="search-form{% if hero %} hero-search{% endif %}" action="{{ url_for('search') }}" method="get" role="search">
+  <label class="sr-only" for="search-query">Search by title, author, or ISBN</label>
+  <span class="search-icon" aria-hidden="true"></span>
+  <input id="search-query" name="q" type="search" value="{{ query }}" placeholder="Search title, author, or ISBN" maxlength="120" required>
+  <button class="primary-button" type="submit">Search</button>
+</form>
+{% endmacro %}
+
+{% macro cover(book, index=0, priority=false) %}
+<div class="cover cover-{{ index % 6 }}">
+  <div class="cover-fallback" aria-hidden="true">
+    <span class="cover-ornament"></span>
+    <strong>{{ book.title }}</strong>
+    {% if book.author %}<small>{{ book.author }}</small>{% endif %}
+  </div>
+  {% if book.cover_url %}
+  <img src="{{ book.cover_url }}" alt="" width="224" height="340" decoding="async" {% if not priority %}loading="lazy"{% endif %}>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro rating(book) %}
+{% if book.rating_count %}
+<div class="rating">
+  <span class="star-icon" aria-hidden="true"></span><span class="sr-only">Rated </span>
+  <strong>{{ '%.1f' | format(book.average_rating) }}<span class="sr-only"> out of 10</span></strong>
+  <span class="rating-count">({{ book.rating_count | number }})</span>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro grid(books, reasons=none) %}
+<div class="book-grid">
+  {% for book in books %}
+  <article class="book-card">
+    <a class="book-link" href="{{ url_for('book_detail', isbn=book.isbn) }}">
+      {{ cover(book, loop.index0) }}
+      <h3>{{ book.title }}</h3>
+      {% if book.author %}<p>{{ book.author }}</p>{% endif %}
+    </a>
+    {{ rating(book) }}
+    {% if reasons and reasons.get(book.work_id) %}
+      <p class="book-reason">{{ reasons[book.work_id] }}</p>
+    {% endif %}
+    <button type="button" class="shelf-button icon-button" data-shelf-isbn="{{ book.isbn }}" aria-label="Save {{ book.title }} to my shelf" aria-pressed="false" hidden>
+      <span class="bookmark-icon" aria-hidden="true"></span>
+    </button>
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro pagination(page, has_next, endpoint, query=none) %}
+{% if page > 1 or has_next %}
+<nav class="pagination" aria-label="Pages">
+  {% if page > 1 %}<a href="{{ url_for(endpoint, q=query, page=page-1) }}">← Previous</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if has_next %}<a href="{{ url_for(endpoint, q=query, page=page+1) }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

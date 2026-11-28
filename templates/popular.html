@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "components.html" import grid, pagination %}
+{% block title %}Reader favorites · Dogear{% endblock %}
+{% block main %}
+<div class="shell content">
+  <div class="page-heading">
+    <a class="back-link" href="{{ url_for('home') }}">← Discover</a>
+    <h1>Reader favorites</h1>
+    <p>Ranked using reader scores and the number of ratings each book received.</p>
+  </div>
+  {% if books %}
+    {{ grid(books) }}
+  {% else %}
+    <div class="empty"><h2>No more books on this page</h2></div>
+  {% endif %}
+  {{ pagination(page, has_next, 'popular') }}
+</div>
+{% endblock %}

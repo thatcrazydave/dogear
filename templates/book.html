@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "components.html" import cover, grid, rating %}
+{% block title %}{{ book.title }} · Dogear{% endblock %}
+{% block main %}
+<section class="shell content detail">
+  <a class="back-link" href="{{ url_for('home') }}">← Discover</a>
+  <div class="detail-layout">
+    <div class="detail-cover">{{ cover(book, priority=true) }}</div>
+    <div>
+      <h1>{{ book.title }}</h1>
+      {% if book.author %}<a class="detail-author" href="{{ url_for('search', q=book.author) }}">{{ book.author }}</a>{% endif %}
+      {% if book.rating_count %}
+        {{ rating(book) }}
+      {% else %}
+        <p class="detail-unrated">Awaiting reader ratings</p>
+      {% endif %}
+      <dl class="book-details">
+        {% if book.year %}<div><dt>Published</dt><dd>{{ book.year }}</dd></div>{% endif %}
+        {% if book.publisher %}<div><dt>Publisher</dt><dd>{{ book.publisher }}</dd></div>{% endif %}
+        <div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>
+      </dl>
+      <button class="primary-button save-button" data-shelf-isbn="{{ book.isbn }}" type="button" aria-label="Save to my shelf" aria-pressed="false" hidden>
+        <span class="bookmark-icon" aria-hidden="true"></span><span data-shelf-label>Save to my shelf</span>
+      </button>
+    </div>
+  </div>
+</section>
+{% if books %}
+<section class="favorites-section" aria-labelledby="recommendations-title">
+  <div class="shell">
+    <div class="section-heading">
+      <div><h2 id="recommendations-title">{{ heading }}</h2><p>{{ explanation }}</p></div>
+    </div>
+    {{ grid(books) }}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

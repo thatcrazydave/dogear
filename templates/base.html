@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f3">
+  <title>{% block title %}Dogear · Book discovery{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body data-shelf-limit="{{ shelf_limit }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"></span>dogear<span class="brand-period">.</span></a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="{{ url_for('home') }}" {% if nav == 'discover' %}class="current"{% endif %} {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Discover</a>
+        <a href="{{ url_for('quiz') }}" {% if nav == 'quiz' %}class="current" aria-current="page"{% endif %}>For you</a>
+        <a href="{{ url_for('shelf') }}" {% if nav == 'shelf' %}class="current" aria-current="page"{% endif %}>
+          <span class="bookmark-icon" aria-hidden="true"></span> My shelf
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">{% block main %}{% endblock %}</main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span class="footer-brand">dogear<span class="brand-period">.</span></span>
+      <a href="https://grouplens.org/datasets/book-crossing/">Catalog and ratings from Book-Crossing <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+  <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
+</body>
+</html>

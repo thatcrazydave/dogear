@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "components.html" import grid, search_form %}
+{% block main %}
+<section class="shell hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <h1 id="hero-title">Find your<br><em>next great read.</em></h1>
+    <p>Explore {{ stats.book_count | number }} books and discover what readers loved next.</p>
+    {{ search_form(hero=true) }}
+    <div class="try-search">
+      <span>Try</span>
+      <a href="{{ url_for('search', q='The Hobbit') }}">The Hobbit</a>
+      <a href="{{ url_for('search', q='Jane Austen') }}">Jane Austen</a>
+      <a href="{{ url_for('search', q='Agatha Christie') }}">Agatha Christie</a>
+    </div>
+    <a class="hero-quiz-link" href="{{ url_for('quiz') }}">Get picks made for you <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hero-photo">
+    <img src="{{ url_for('static', filename='reading-room.webp') }}" width="1200" height="800" alt="" fetchpriority="high">
+  </div>
+</section>
+<section class="favorites-section" aria-labelledby="favorites-title">
+  <div class="shell">
+    <div class="section-heading">
+      <div>
+        <h2 id="favorites-title">Reader favorites</h2>
+        <p>Highly rated books from across the catalog.</p>
+      </div>
+      <a class="text-link" href="{{ url_for('popular') }}">Browse more <span aria-hidden="true">→</span></a>
+    </div>
+    {{ grid(books) }}
+  </div>
+</section>
+{% endblock %}

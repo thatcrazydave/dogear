@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "components.html" import grid, pagination, search_form %}
+{% block title %}{% if query %}{{ query }} · Search{% else %}Search{% endif %} · Dogear{% endblock %}
+{% block main %}
+<div class="shell content">
+  <div class="page-heading">
+    <h1>Search books</h1>
+    {{ search_form(query) }}
+  </div>
+  {% if books %}
+    <h2 class="results-heading">Results for “{{ query }}”</h2>
+    {{ grid(books) }}
+  {% else %}
+    <div class="empty">
+      <h2>{% if query %}No books found{% else %}Find a book{% endif %}</h2>
+      <p>{% if query %}Try a different title, part of the author’s name, or an ISBN.{% else %}Search by title, author, or ISBN.{% endif %}</p>
+      <a class="text-link" href="{{ url_for('popular') }}">Browse reader favorites <span aria-hidden="true">→</span></a>
+    </div>
+  {% endif %}
+  {{ pagination(page, has_next, 'search', query) }}
+</div>
+{% endblock %}

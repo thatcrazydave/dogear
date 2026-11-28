@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "components.html" import grid %}
+{% block title %}Picks for you · Dogear{% endblock %}
+{% block main %}
+<div class="shell content quiz-results">
+  <a class="back-link" href="{{ refine_url }}">← Change my answers</a>
+  <div class="page-heading">
+    <h1>Picked for you.</h1>
+    <p>Based on {{ selected | length }} book{% if selected | length != 1 %}s{% endif %} you enjoyed
+      {% if author_choice == 'familiar' %}and your choice to revisit familiar authors{% elif author_choice == 'new' %}and your choice to discover new authors{% endif %}.
+      {% if discovery_choice == 'popular' %}Reader favorites get a boost.{% elif discovery_choice == 'gems' %}Less-known books get a boost.{% endif %}
+    </p>
+    <div class="quiz-summary">
+      {% for book in selected %}<span>{{ book.title }}</span>{% endfor %}
+    </div>
+  </div>
+  {% if books %}
+    {{ grid(books, reasons) }}
+  {% else %}
+    <div class="empty">
+      <h2>We need a little more to go on</h2>
+      <p>Try another book you liked or broaden your author choice.</p>
+      <a class="primary-button" href="{{ refine_url }}">Change my answers</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
